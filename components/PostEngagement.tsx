@@ -1,10 +1,17 @@
 'use client'
 import { useState, type Dispatch, type SetStateAction } from 'react'
+import dynamic from 'next/dynamic'
 import { Avatar } from '@/components/ui/avatar'
-import { addReaction, addReply, removeReaction, removeReply, REACTION_EMOJIS, REPLY_MAX_LENGTH } from '@/lib/engagement'
+import { addReaction, addReply, removeReaction, removeReply, QUICK_REACTIONS, REPLY_MAX_LENGTH } from '@/lib/engagement'
 import type { Post, PostReaction, PostReply } from '@/lib/types'
 import { cn, formatRelative } from '@/lib/utils'
 import { MessageCircle, Send, SmilePlus, Trash2 } from 'lucide-react'
+
+// Full searchable emoji keyboard — loaded only when someone opens it
+const EmojiPicker = dynamic(() => import('emoji-picker-react'), {
+  ssr: false,
+  loading: () => <p className="p-4 text-center text-xs text-muted">Loading emoji…</p>,
+})
 
 interface PostEngagementProps {
   post: Post
@@ -23,13 +30,14 @@ export function PostEngagement({ post, currentUserId, currentUserRole, onPostsCh
   const reactions = post.reactions || []
   const replies = post.replies || []
 
-  // Group by emoji, in the fixed picker order
-  const groups = REACTION_EMOJIS
-    .map(emoji => {
-      const list = reactions.filter(r => r.emoji === emoji)
-      return { emoji, count: list.length, mine: list.some(r => r.member_id === currentUserId) }
-    })
-    .filter(g => g.count > 0)
+  // Group by emoji, in the order each was first used
+  const groups: { emoji: string; count: number; mine: boolean }[] = []
+  for (const r of reactions) {
+    let group = groups.find(g => g.emoji === r.emoji)
+    if (!group) groups.push(group = { emoji: r.emoji, count: 0, mine: false })
+    group.count++
+    if (r.member_id === currentUserId) group.mine = true
+  }
 
   async function toggleReaction(emoji: string) {
     setPickerOpen(false)
@@ -156,18 +164,31 @@ export function PostEngagement({ post, currentUserId, currentUserRole, onPostsCh
 
       {/* Emoji picker */}
       {pickerOpen && (
-        <div className="mt-1.5 inline-flex gap-0.5 rounded-full border border-border bg-white p-1 shadow-sm">
-          {REACTION_EMOJIS.map(emoji => (
-            <button
-              key={emoji}
-              type="button"
-              onClick={() => toggleReaction(emoji)}
-              aria-label={`React with ${emoji}`}
-              className="h-8 w-8 rounded-full text-lg leading-none hover:bg-gray-100 transition-colors"
-            >
-              {emoji}
-            </button>
-          ))}
+        <div className="mt-1.5 max-w-sm overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+          <div className="flex justify-between gap-0.5 border-b border-border p-1">
+            {QUICK_REACTIONS.map(emoji => (
+              <button
+                key={emoji}
+                type="button"
+                onClick={() => toggleReaction(emoji)}
+                aria-label={`React with ${emoji}`}
+                className="h-9 w-9 rounded-full text-xl leading-none hover:bg-gray-100 transition-colors"
+              >
+                {emoji}
+              </button>
+            ))}
+          </div>
+          <EmojiPicker
+            onEmojiClick={data => toggleReaction(data.emoji)}
+            emojiStyle="native"
+            width="100%"
+            height={340}
+            searchPlaceholder="Search emoji"
+            previewConfig={{ showPreview: false }}
+            autoFocusSearch={false}
+            lazyLoadEmojis
+            style={{ border: 'none', borderRadius: 0 }}
+          />
         </div>
       )}
 

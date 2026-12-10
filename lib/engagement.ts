@@ -1,7 +1,15 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Post, PostReaction, PostReply } from '@/lib/types'
 
-export const REACTION_EMOJIS = ['👍', '❤️', '🎉', '😂', '🙌', '🔥'] as const
+// One-tap reactions shown above the full emoji keyboard
+export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🙏', '😢'] as const
+
+/** True if the string is exactly one emoji (any emoji, not just the quick ones). */
+export function isSingleEmoji(value: unknown): value is string {
+  if (typeof value !== 'string' || !value || value.length > 32) return false
+  const graphemes = [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(value)]
+  return graphemes.length === 1 && /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20E3/u.test(value)
+}
 
 export const REPLY_MAX_LENGTH = 2000
 
