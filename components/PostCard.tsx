@@ -1,10 +1,11 @@
 'use client'
 import { Avatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
+import { PostEngagement } from '@/components/PostEngagement'
 import type { Post } from '@/lib/types'
 import { formatRelative, formatCurrency } from '@/lib/utils'
 import { Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type Dispatch, type SetStateAction } from 'react'
 
 const typeConfig = {
   message: { label: 'Message', emoji: '💬', variant: 'message' as const },
@@ -18,9 +19,10 @@ interface PostCardProps {
   currentUserId: string
   currentUserRole: string
   onDelete?: (id: string) => void
+  onPostsChange?: Dispatch<SetStateAction<Post[]>>
 }
 
-export function PostCard({ post, currentUserId, currentUserRole, onDelete }: PostCardProps) {
+export function PostCard({ post, currentUserId, currentUserRole, onDelete, onPostsChange }: PostCardProps) {
   const [deleting, setDeleting] = useState(false)
   const config = typeConfig[post.type]
   const canDelete = post.author_id === currentUserId || currentUserRole === 'admin'
@@ -95,6 +97,16 @@ export function PostCard({ post, currentUserId, currentUserRole, onDelete }: Pos
         {/* Author business */}
         {post.author?.business_name && (
           <p className="text-xs text-muted mt-1.5">{post.author.business_name}</p>
+        )}
+
+        {/* Reactions and replies */}
+        {onPostsChange && (
+          <PostEngagement
+            post={post}
+            currentUserId={currentUserId}
+            currentUserRole={currentUserRole}
+            onPostsChange={onPostsChange}
+          />
         )}
       </div>
     </div>

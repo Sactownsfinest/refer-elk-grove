@@ -6,6 +6,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/input'
 import { Input } from '@/components/ui/input'
+import { usePostEngagementRealtime } from '@/lib/usePostEngagement'
 import type { Member, Post, PostType } from '@/lib/types'
 import { MessageSquare, Star, Handshake, DollarSign } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -27,6 +28,7 @@ interface FeedClientProps {
 export function FeedClient({ initialPosts, currentMember, members }: FeedClientProps) {
   const [posts, setPosts] = useState<Post[]>(initialPosts)
   const [tab, setTab] = useState<Tab>('chat')
+  usePostEngagementRealtime(setPosts)
 
   // Realtime for other users' posts
   useEffect(() => {
@@ -125,6 +127,7 @@ export function FeedClient({ initialPosts, currentMember, members }: FeedClientP
                 currentUserId={currentMember.id}
                 currentUserRole={currentMember.role}
                 onDelete={handleDelete}
+                onPostsChange={setPosts}
               />
             ))}
           </div>

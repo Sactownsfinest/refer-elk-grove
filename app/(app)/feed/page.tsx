@@ -1,5 +1,6 @@
 import { createAdminClient, createClient } from '@/lib/supabase/server'
 import { FeedClient } from '@/components/FeedClient'
+import { withEngagement } from '@/lib/engagement'
 import type { Member, Post } from '@/lib/types'
 
 export const dynamic = 'force-dynamic'
@@ -20,6 +21,8 @@ export default async function FeedPage() {
     `).order('created_at', { ascending: false }).limit(50),
   ])
 
+  const postsWithEngagement = await withEngagement(admin, posts as Post[] | null)
+
   return (
     <div className="space-y-5">
       <div>
@@ -28,7 +31,7 @@ export default async function FeedPage() {
       </div>
 
       <FeedClient
-        initialPosts={(posts as Post[]) || []}
+        initialPosts={postsWithEngagement}
         currentMember={member as Member}
         members={(members as Member[]) || []}
       />

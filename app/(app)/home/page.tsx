@@ -3,6 +3,7 @@ import { AnnouncementCard } from '@/components/AnnouncementCard'
 import { PostFeed } from '@/components/PostFeed'
 import { Card, CardContent } from '@/components/ui/card'
 import Link from 'next/link'
+import { withEngagement } from '@/lib/engagement'
 import type { Announcement, Event, Member, Post } from '@/lib/types'
 import { formatDate, formatTime } from '@/lib/utils'
 import { CalendarDays, MapPin } from 'lucide-react'
@@ -50,6 +51,8 @@ export default async function HomePage() {
       .order('start_time', { ascending: true })
       .limit(5),
   ])
+
+  const postsWithEngagement = await withEngagement(admin, posts as Post[] | null)
 
   const weekReferrals = weekPosts?.filter(p => p.type === 'referral').length ?? 0
   const weekCloses = weekPosts?.filter(p => p.type === 'close').length ?? 0
@@ -166,7 +169,7 @@ export default async function HomePage() {
         </div>
         <Card>
           <PostFeed
-            initialPosts={(posts as Post[]) || []}
+            initialPosts={postsWithEngagement}
             currentMember={member as Member}
             limit={5}
           />

@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 import { PostCard } from '@/components/PostCard'
+import { usePostEngagementRealtime } from '@/lib/usePostEngagement'
 import type { Post, Member } from '@/lib/types'
 
 interface PostFeedProps {
@@ -13,6 +14,7 @@ interface PostFeedProps {
 
 export function PostFeed({ initialPosts, currentMember, limit }: PostFeedProps) {
   const [posts, setPosts] = useState<Post[]>(initialPosts)
+  usePostEngagementRealtime(setPosts)
 
   useEffect(() => {
     const supabase = createClient()
@@ -66,6 +68,7 @@ export function PostFeed({ initialPosts, currentMember, limit }: PostFeedProps) 
           currentUserId={currentMember.id}
           currentUserRole={currentMember.role}
           onDelete={handleDelete}
+          onPostsChange={setPosts}
         />
       ))}
     </div>
