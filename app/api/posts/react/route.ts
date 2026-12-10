@@ -1,5 +1,5 @@
 import { createAdminClient, createClient as createServerClient } from '@/lib/supabase/server'
-import { REACTION_EMOJIS } from '@/lib/engagement'
+import { isSingleEmoji } from '@/lib/engagement'
 import { NextResponse } from 'next/server'
 
 // Toggles the caller's reaction: adds it if missing, removes it if present.
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
 
   const { post_id, emoji } = await request.json().catch(() => ({}))
   if (!post_id) return NextResponse.json({ error: 'Missing post id' }, { status: 400 })
-  if (!(REACTION_EMOJIS as readonly string[]).includes(emoji)) {
+  if (!isSingleEmoji(emoji)) {
     return NextResponse.json({ error: 'Unsupported emoji' }, { status: 400 })
   }
 
