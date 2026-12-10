@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import type { Post, PostReaction, PostReply } from '@/lib/types'
 
-export const REACTION_EMOJIS = ['👍', '❤️', '🎉', '😂', '🙌', '🔥'] as const
+export const REACTION_EMOJIS = ['👍', '❤️', '🎉', '😂', '🙌', '🔥', '👏', '🙏', '💯', '😮', '😢', '💔'] as const
 
 export const REPLY_MAX_LENGTH = 2000
 

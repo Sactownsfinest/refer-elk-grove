@@ -156,7 +156,7 @@ export function PostEngagement({ post, currentUserId, currentUserRole, onPostsCh
 
       {/* Emoji picker */}
       {pickerOpen && (
-        <div className="mt-1.5 inline-flex gap-0.5 rounded-full border border-border bg-white p-1 shadow-sm">
+        <div className="mt-1.5 inline-grid grid-cols-6 gap-0.5 rounded-2xl border border-border bg-white p-1 shadow-sm">
           {REACTION_EMOJIS.map(emoji => (
             <button
               key={emoji}
