@@ -34,6 +34,24 @@ export interface Post {
   created_at: string
   author?: Member
   to_member?: Member
+  reactions?: PostReaction[]
+  replies?: PostReply[]
+}
+
+export interface PostReaction {
+  id: string
+  post_id: string
+  member_id: string
+  emoji: string
+}
+
+export interface PostReply {
+  id: string
+  post_id: string
+  author_id: string
+  content: string
+  created_at: string
+  author?: Pick<Member, 'id' | 'name' | 'photo_url'>
 }
 
 export interface Announcement {

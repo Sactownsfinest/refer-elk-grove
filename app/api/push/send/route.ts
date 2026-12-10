@@ -9,11 +9,12 @@ webPush.setVapidDetails(
 )
 
 export async function POST(request: Request) {
-  const { title, body, url = '/home', excludeMemberId } = await request.json()
+  const { title, body, url = '/home', excludeMemberId, onlyMemberId } = await request.json()
 
   const admin = createAdminClient()
   let query = admin.from('push_subscriptions').select('endpoint, p256dh, auth')
   if (excludeMemberId) query = query.neq('member_id', excludeMemberId)
+  if (onlyMemberId) query = query.eq('member_id', onlyMemberId)
 
   const { data: subs } = await query
   if (!subs?.length) return NextResponse.json({ sent: 0 })
