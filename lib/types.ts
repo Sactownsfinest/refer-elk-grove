@@ -68,7 +68,7 @@ export type EventSource = 'group' | 'chamber'
 
 export interface Event {
   id: string
-  author_id: string
+  author_id: string | null
   title: string
   description: string | null
   start_time: string
@@ -78,6 +78,8 @@ export interface Event {
   source: EventSource
   created_at: string
   author?: Member
+  /** Pulled automatically from the Chamber website (not stored in the database). */
+  synced?: boolean
 }
 
 export interface LeaderboardEntry {

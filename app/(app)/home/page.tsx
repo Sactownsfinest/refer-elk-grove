@@ -4,6 +4,7 @@ import { PostFeed } from '@/components/PostFeed'
 import { Card, CardContent } from '@/components/ui/card'
 import Link from 'next/link'
 import { withEngagement } from '@/lib/engagement'
+import { getChamberEvents, mergeEvents } from '@/lib/chamber'
 import type { Announcement, Event, Member, Post } from '@/lib/types'
 import { formatDate, formatTime } from '@/lib/utils'
 import { CalendarDays, MapPin } from 'lucide-react'
@@ -22,7 +23,7 @@ export default async function HomePage() {
   const nextWeek = new Date()
   nextWeek.setDate(nextWeek.getDate() + 7)
 
-  const [{ data: announcements }, { data: posts }, { data: weekPosts }, { data: upcomingEvents }] = await Promise.all([
+  const [{ data: announcements }, { data: posts }, { data: weekPosts }, { data: storedEvents }, chamberEvents] = await Promise.all([
     admin
       .from('announcements')
       .select('*, author:members!announcements_author_id_fkey(id, name)')
@@ -50,7 +51,14 @@ export default async function HomePage() {
       .lte('start_time', nextWeek.toISOString())
       .order('start_time', { ascending: true })
       .limit(5),
+    getChamberEvents(),
   ])
+
+  const nowIso = new Date().toISOString()
+  const upcomingEvents = mergeEvents(
+    (storedEvents as Event[]) ?? [],
+    chamberEvents.filter(e => e.start_time >= nowIso && e.start_time <= nextWeek.toISOString())
+  ).slice(0, 5)
 
   const postsWithEngagement = await withEngagement(admin, posts as Post[] | null)
 

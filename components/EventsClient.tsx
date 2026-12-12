@@ -16,6 +16,7 @@ interface EventsClientProps {
 export function EventsClient({ initialEvents, currentMember }: EventsClientProps) {
   const [events, setEvents] = useState<Event[]>(initialEvents)
   const [showForm, setShowForm] = useState(false)
+  const [filter, setFilter] = useState<'all' | 'group' | 'chamber'>('all')
   const [source, setSource] = useState<'group' | 'chamber'>('group')
   const [title, setTitle] = useState('')
   const [date, setDate] = useState('')
@@ -72,8 +73,16 @@ export function EventsClient({ initialEvents, currentMember }: EventsClientProps
   }
 
   const now = new Date()
-  const upcoming = events.filter(e => new Date(e.start_time) >= now)
-  const past = events.filter(e => new Date(e.start_time) < now).reverse()
+  const visible = filter === 'all' ? events : events.filter(e => e.source === filter)
+  // All-day events stay "upcoming" until their day is over
+  const endOf = (e: Event) => new Date(e.start_time).getTime() + (e.all_day ? 86_400_000 : 0)
+  const upcoming = visible.filter(e => endOf(e) >= now.getTime())
+  const past = visible.filter(e => endOf(e) < now.getTime()).reverse()
+  const counts = {
+    all: events.filter(e => endOf(e) >= now.getTime()).length,
+    group: events.filter(e => e.source === 'group' && endOf(e) >= now.getTime()).length,
+    chamber: events.filter(e => e.source === 'chamber' && endOf(e) >= now.getTime()).length,
+  }
 
   return (
     <div className="space-y-4">
@@ -189,10 +198,39 @@ export function EventsClient({ initialEvents, currentMember }: EventsClientProps
         </Card>
       )}
 
+      <div className="flex gap-2">
+        {([['all', 'All'], ['group', '🏠 Refer EG'], ['chamber', '🏛️ Chamber']] as const).map(([key, label]) => (
+          <button
+            key={key}
+            type="button"
+            onClick={() => setFilter(key)}
+            className={cn(
+              'flex-1 py-1.5 rounded-lg text-sm font-medium transition-all border',
+              filter === key
+                ? key === 'chamber'
+                  ? 'bg-amber-500 text-white border-amber-500'
+                  : 'bg-primary text-white border-primary'
+                : 'bg-white text-gray-500 border-border hover:bg-gray-50'
+            )}
+          >
+            {label} <span className="opacity-70">({counts[key]})</span>
+          </button>
+        ))}
+      </div>
+
+      {filter === 'chamber' && (
+        <p className="text-xs text-muted">
+          Chamber events update automatically from the{' '}
+          <a href="https://www.elkgroveca.com/calendar" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+            Elk Grove Chamber calendar
+          </a>.
+        </p>
+      )}
+
       {upcoming.length === 0 ? (
         <Card>
           <div className="text-center py-12 text-muted">
-            <p className="text-sm">No upcoming events. Add one!</p>
+            <p className="text-sm">No upcoming events{filter === 'chamber' ? ' on the Chamber calendar right now.' : '. Add one!'}</p>
           </div>
         </Card>
       ) : (
