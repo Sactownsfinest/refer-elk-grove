@@ -13,7 +13,7 @@ interface EventCardProps {
 
 export function EventCard({ event, currentMember, onDelete }: EventCardProps) {
   const [deleting, setDeleting] = useState(false)
-  const canDelete = event.author_id === currentMember.id || currentMember.role === 'admin'
+  const canDelete = !event.synced && (event.author_id === currentMember.id || currentMember.role === 'admin')
   const isChamber = event.source === 'chamber'
 
   async function handleDelete() {
@@ -71,6 +71,9 @@ export function EventCard({ event, currentMember, onDelete }: EventCardProps) {
 
             {event.author && (
               <p className="text-xs text-muted mt-2">Added by {event.author.name}</p>
+            )}
+            {event.synced && (
+              <p className="text-xs text-muted mt-2">From the Elk Grove Chamber calendar</p>
             )}
           </div>
 
